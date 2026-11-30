@@ -1,5 +1,17 @@
 // Pure view helpers. No DOM access, so they can be tested with node --test.
 
+export function createRunPlan(cases, app, repeats) {
+  if (!Array.isArray(cases) || !cases.length) throw Error('Select at least one scenario.');
+  if (cases.some(c => typeof c !== 'string' || !c) || new Set(cases).size !== cases.length) throw Error('Select distinct scenarios.');
+  if (!['both', 'chatgpt', 'gemini'].includes(app)) throw Error('Choose an application.');
+  if (!Number.isInteger(repeats) || repeats < 1 || repeats > 100) throw Error('Enter 1–100 whole runs per app.');
+  return { profile: 'full', app, cases: [...cases], repeats };
+}
+
+export function executionCount(plan) {
+  return plan.cases.length * (plan.app === 'both' ? 2 : 1) * plan.repeats;
+}
+
 export function currentTurn(job) {
   const events = job?.events || [];
   const start = [...events].reverse().find(e => e.event === 'TURN_START');

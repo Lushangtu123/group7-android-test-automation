@@ -1,6 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentTurn, frameState, turnInfo, compactAppiumLine, earlierTurns, holdFrame, plannedRows, clock, localAppiumLine } from '../static/view_logic.mjs';
+import { currentTurn, frameState, turnInfo, compactAppiumLine, earlierTurns, holdFrame, plannedRows, clock, localAppiumLine, createRunPlan, executionCount } from '../static/view_logic.mjs';
+test('batch plan retains every selected scenario and counts apps and repeats',()=>{
+ const cases=['MB-GEN-009','MB-GEN-001','MB-GEN-008','MB-GEN-013'];
+ const plan=createRunPlan(cases,'both',3);
+ assert.deepEqual(plan,{profile:'full',app:'both',cases,repeats:3});
+ assert.equal(executionCount(plan),24);
+ assert.equal(executionCount(createRunPlan(cases.slice(0,2),'chatgpt',10)),20);
+ assert.equal(executionCount(createRunPlan(cases,'both',100)),800);
+});
+test('batch plan rejects empty selection and invalid repetition settings',()=>{
+ assert.throws(()=>createRunPlan([],'both',2),/Select at least one scenario/);
+ assert.throws(()=>createRunPlan(['A','A'],'both',2),/distinct/);
+ for(const n of [0,101,1.5,NaN]) assert.throws(()=>createRunPlan(['A'],'both',n),/1.*100/);
+});
+test('batch queue keeps failed cases and continues through later cases, repeats and apps',()=>{
+ const plan=createRunPlan(['A','B'],'both',2);
+ const rows=plannedRows({plan,attempts:[{application:'chatgpt',case_id:'A',repeat:1,status:'ERROR',attempt_id:'a1'}],active_attempt:{app:'chatgpt',case:'B',repeat:1,attempt_id:'b1'}},true);
+ assert.equal(rows.length,8);
+ assert.deepEqual(rows.map(r=>`${r.app}/${r.caseId}/${r.repeat}/${r.state}`),[
+  'chatgpt/A/1/DONE','chatgpt/B/1/RUNNING','chatgpt/A/2/WAITING','chatgpt/B/2/WAITING',
+  'gemini/A/1/WAITING','gemini/B/1/WAITING','gemini/A/2/WAITING','gemini/B/2/WAITING']);
+ assert.equal(rows[0].attempt.status,'ERROR');
+});
 test('a matching repeated prompt never reuses the earlier attempt answer', () => {
  const job={events:[{event:'TURN_START',attempt_id:'a',turn:'t',prompt:'same'}, {event:'TURN_DONE',attempt_id:'a',turn:'t',response:'old'}, {event:'TURN_START',attempt_id:'b',turn:'t',prompt:'same'}]};
  assert.equal(currentTurn(job).answer,null);

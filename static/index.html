@@ -13,7 +13,27 @@
 
   <section class="side-section control-bar" aria-label="Real execution controls">
     <h2 class="side-title">New run</h2>
-    <label>GENERATED SCENARIO
+    <fieldset id="scenario-selection" class="scenario-selection">
+      <legend>SCENARIOS</legend>
+      <div class="scenario-actions">
+        <button id="select-all" type="button" class="link">Select all</button>
+        <button id="clear-cases" type="button" class="link">Clear</button>
+      </div>
+      <div class="scenario-actions suite-actions">
+        <button id="select-original" type="button" class="link">Original 19</button>
+        <button id="select-generated" type="button" class="link">Generated 4</button>
+      </div>
+      <p class="suite-label">GENERATED SCENARIOS (4)</p>
+      <label class="scenario-option"><input type="checkbox" name="cases" value="MB-GEN-001"><span>GEN-001 · Factual answer</span></label>
+      <label class="scenario-option"><input type="checkbox" name="cases" value="MB-GEN-008"><span>GEN-008 · Multi-turn memory</span></label>
+      <label class="scenario-option"><input type="checkbox" name="cases" value="MB-GEN-009" checked><span>GEN-009 · French translation</span></label>
+      <label class="scenario-option"><input type="checkbox" name="cases" value="MB-GEN-013"><span>GEN-013 · Five-turn workflow</span></label>
+      <details id="original-scenarios" class="original-scenarios">
+        <summary>Original scenarios (19)</summary>
+        <div id="original-options" class="original-options"></div>
+      </details>
+    </fieldset>
+    <label id="preview-picker" hidden>PREVIEW SCENARIO
       <select id="case">
         <option value="MB-GEN-009">GEN-009 · French translation</option>
         <option value="MB-GEN-001">GEN-001 · Factual answer</option>
@@ -30,10 +50,11 @@
         </select>
       </label>
       <label>RUNS PER APP
-        <select id="repeats"><option>1</option><option selected>2</option><option>3</option></select>
+        <input id="repeats" type="number" min="1" max="100" step="1" value="2" required title="Whole number from 1 to 100">
       </label>
     </div>
     <span id="plan">4 planned executions</span>
+    <p class="queue-note">Sequential queue: app, repeat, then scenario. Each attempt starts fresh conversations. New results stay separate from the historical study.</p>
     <div class="actions">
       <button id="readiness" type="button">Check readiness</button>
       <button id="start" type="button" class="primary">Start real demo</button>
@@ -126,7 +147,7 @@
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>APPLICATION / REPEAT</th><th>ATTEMPT ID</th><th>CAPTURE</th><th>RESULT</th><th>TIME</th></tr></thead>
+        <thead><tr><th>APP / SCENARIO / REPEAT</th><th>ATTEMPT ID</th><th>CAPTURE</th><th>RESULT</th><th>TIME</th></tr></thead>
         <tbody id="outcomes"><tr><td colspan="5">Independent results appear here as each test finishes.</td></tr></tbody>
       </table>
     </div>

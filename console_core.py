@@ -27,15 +27,58 @@ _DEFINITIONS = None
 
 
 def case_definitions():
-    """The four executable case definitions. They are fixed for the life of the process,
-    so they are built once; callers get their own copy."""
+    """Original and generated definitions, cached with a separate copy for each caller."""
     global _DEFINITIONS
     if _DEFINITIONS is None:
         use_engine()
+        from dataclasses import asdict
+        from group7_auto.catalog import load_cases
         from group7_auto.model_based import concretize
 
-        _DEFINITIONS = concretize()
+        _DEFINITIONS = [{**row, "suite": "generated"} for row in concretize()]
+        _DEFINITIONS += [
+            {**asdict(case), "suite": "original"}
+            for case in load_cases(ROOT / "engine/data/test_cases.csv")
+        ]
     return json.loads(json.dumps(_DEFINITIONS))
+
+
+def write_execution_catalog(engine_root, target, case_ids):
+    """Freeze selected rows in queue order without rewriting either source catalog."""
+    rows = {}
+    fields = None
+    sources = []
+    for name in ("test_cases.csv", "model_based_extension.csv"):
+        path = Path(engine_root) / "data" / name
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if fields is not None and reader.fieldnames != fields:
+                raise ValueError("Catalog columns disagree")
+            fields = reader.fieldnames
+            for row in reader:
+                if row["case_id"] in rows:
+                    raise ValueError("Duplicate executable case ID")
+                rows[row["case_id"]] = row
+        sources.append(
+            {"path": "data/" + name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        )
+    if (
+        not case_ids
+        or any(key not in rows for key in case_ids)
+        or len(set(case_ids)) != len(case_ids)
+    ):
+        raise ValueError("Choose distinct executable cases")
+    target = Path(target)
+    with target.open("x", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows[key] for key in case_ids)
+    return {
+        "selected_case_ids": list(case_ids),
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        "source_catalogs": sources,
+        "scope": "NEW_RUN_SELECTED_CATALOG_NOT_FORMAL114",
+    }
 
 
 def atomic(path, data):
@@ -67,18 +110,19 @@ def validate_plan(value):
         return {"profile": "quick", "app": "both", "cases": ["MB-GEN-009"], "repeats": 1}
     app = value.get("app", "both")
     cases = value.get("cases", list(CASES))
+    allowed_cases = {row["case_id"] for row in case_definitions()}
     repeats = value.get("repeats", 2)
     if app not in ("chatgpt", "gemini", "both"):
         raise ValueError("Unknown application")
     if (
         not isinstance(cases, list)
         or not cases
-        or any(x not in CASES for x in cases)
+        or any(not isinstance(x, str) or x not in allowed_cases for x in cases)
         or len(cases) != len(set(cases))
     ):
         raise ValueError("Choose distinct reviewed executable cases")
-    if type(repeats) is not int or not 1 <= repeats <= 3:
-        raise ValueError("Repeat count must be 1, 2 or 3")
+    if type(repeats) is not int or not 1 <= repeats <= 100:
+        raise ValueError("Repeat count must be a whole number from 1 to 100")
     return {"profile": "full", "app": app, "cases": cases, "repeats": repeats}
 
 

@@ -1,4 +1,4 @@
-import { currentTurn, frameState, turnInfo, compactAppiumLine, earlierTurns, holdFrame, plannedRows, clock, localAppiumLine } from './view_logic.mjs';
+import { currentTurn, frameState, turnInfo, compactAppiumLine, earlierTurns, holdFrame, plannedRows, clock, localAppiumLine, createRunPlan, executionCount } from './view_logic.mjs';
 
 const $ = s => document.querySelector(s);
 const names = { chatgpt: 'ChatGPT', gemini: 'Gemini' };
@@ -56,13 +56,45 @@ function error(message) { $('#alert').hidden = !message; $('#alert').textContent
 function pill(status) { return `<span class="pill ${esc(status)}">${esc(status)}</span>`; }
 
 function caseLabel(id) {
-  const option = [...$('#case').options].find(o => o.value === id);
-  return option ? option.textContent : id;
+  const option = [...document.querySelectorAll('input[name="cases"]')].find(o => o.value === id);
+  return option ? option.parentElement.textContent.trim() : id;
+}
+
+const selectedCases = () => [...document.querySelectorAll('input[name="cases"]:checked')].map(o => o.value);
+const runPlan = () => createRunPlan(selectedCases(), $('#application').value, Number($('#repeats').value));
+
+function renderCatalog() {
+  const originals = state.data.definitions.filter(d => d.suite === 'original');
+  $('#original-options').innerHTML = originals.map(d =>
+    `<label class="scenario-option"><input type="checkbox" name="cases" value="${esc(d.case_id)}"><span>${esc(d.case_id)} · ${esc(d.feature)}</span></label>`
+  ).join('');
+  const boxes = [...document.querySelectorAll('input[name="cases"]')];
+  $('#select-all').textContent = `Select all ${boxes.length}`;
+  for (const box of boxes) box.onchange = selectionChanged;
+}
+
+function selectSuite(suite) {
+  const ids = new Set(state.data?.definitions.filter(d => d.suite === suite).map(d => d.case_id) || []);
+  for (const box of document.querySelectorAll('input[name="cases"]')) box.checked = ids.has(box.value);
+  if (suite === 'original') $('#original-scenarios').open = true;
+  selectionChanged();
+}
+
+function selectionChanged() {
+  const cases = selectedCases();
+  const preview = cases.includes($('#case').value) ? $('#case').value : cases[0];
+  $('#case').innerHTML = cases.map(id => `<option value="${esc(id)}">${esc(caseLabel(id))}</option>`).join('');
+  if (preview) $('#case').value = preview;
+  $('#preview-picker').hidden = cases.length <= 1;
+  $('#start').textContent = cases.length > 1 ? 'Start batch' : 'Start real demo';
+  updatePlan();
 }
 
 function updatePlan() {
-  const count = Number($('#repeats').value) * ($('#application').value === 'both' ? 2 : 1);
-  $('#plan').textContent = count + (count === 1 ? ' planned execution' : ' planned executions');
+  try {
+    const count = executionCount(runPlan());
+    $('#plan').textContent = count + (count === 1 ? ' planned execution' : ' planned executions');
+  } catch (e) { $('#plan').textContent = e.message; }
   renderDefinition();
   renderPreview();
 }
@@ -75,6 +107,7 @@ function renderPreview() {
   if (!idle) return;
   const d = state.data?.definitions.find(d => d.case_id === $('#case').value);
   $('#current-app').textContent = 'PREVIEW · ' + caseLabel($('#case').value);
+  if (!selectedCases().length) { $('#current-app').textContent = 'SELECT SCENARIOS'; $('#preview').textContent = 'Select at least one scenario to build a run.'; return; }
   if (!d) { $('#preview').textContent = 'Scenario details are loading…'; return; }
   const groups = d.conversations;
   const total = groups.reduce((n, g) => n + g.length, 0);
@@ -84,7 +117,7 @@ function renderPreview() {
     ${groups.map((g, i) => `${groups.length > 1 ? `<div class="field-label conv">CONVERSATION ${i + 1}</div>` : ''}<ol class="preview-prompts" start="${n + 1}">${g.map(p => { n += 1; return `<li>${esc(p)}</li>`; }).join('')}</ol>`).join('')}
     <div class="field-label">PASS RULE</div>
     <p class="preview-rule">${esc(d.expected || d.oracle)}</p>
-    <p class="preview-note">Nothing is sent until you press Start real demo.</p>`;
+    <p class="preview-note">${selectedCases().length > 1 ? `${selectedCases().length} scenarios queued. This preview shows ${esc(d.case_id)} only. ` : ''}Nothing is sent until you start the run.</p>`;
 }
 
 function controls() {
@@ -92,6 +125,7 @@ function controls() {
   $('#start').disabled = state.busy || active;
   $('#stop').hidden = !active;
   $('#stop').disabled = state.job?.state === 'STOPPING';
+  $('#scenario-selection').disabled = state.busy || active;
   for (const id of ['case', 'application', 'repeats', 'saved']) $('#' + id).disabled = state.busy || active;
 }
 
@@ -194,7 +228,7 @@ function renderJob(job) {
   const rows = plannedRows(job, !terminal.has(job.state));
   const turnNow = start && turnInfo(start.turn, state.data?.definitions.find(d => d.case_id === start.case));
   $('#outcomes').innerHTML = rows.length ? rows.map(row => {
-    const label = `${esc(appName(row.app))} / repeat ${esc(row.repeat)}`;
+    const label = `${esc(appName(row.app))} / ${esc(row.caseId)} / repeat ${esc(row.repeat)}`;
     if (row.state === 'DONE') {
       const r = row.attempt;
       return `<tr><td>${label}</td><td><button type="button" data-attempt="${esc(r.attempt_id)}">${esc(r.attempt_id)} ↗</button></td><td>${esc(r.completed_turns)} / ${esc(r.planned_turns)} turns</td><td>${pill(r.status)}</td><td>${Number(r.duration_seconds).toFixed(1)}s</td></tr>`;
@@ -459,11 +493,13 @@ function renderDefinition() {
 
 async function start() {
   if (state.busy || isActive()) return;
+  if (!$('#repeats').reportValidity()) return;
+  let plan;
+  try { plan = runPlan(); } catch (e) { error(e.message); return; }
   state.busy = true; controls(); error('');
   try {
     const health = await check();
     if (!health.ready) return;
-    const plan = { profile: 'full', app: $('#application').value, cases: [$('#case').value], repeats: Number($('#repeats').value) };
     const job = await api('/api/runs', plan);
     select(job.id);
     state.job = job;
@@ -516,6 +552,12 @@ $('#stop').onclick = stop;
 $('#readiness').onclick = () => check().catch(e => error(e.message));
 $('#saved').onchange = e => { syncSavedTitle(); if (e.target.value) select(e.target.value); else clearSelection(); };
 for (const id of ['case', 'application', 'repeats']) $('#' + id).onchange = updatePlan;
+$('#repeats').oninput = updatePlan;
+for (const box of document.querySelectorAll('input[name="cases"]')) box.onchange = selectionChanged;
+$('#select-all').onclick = () => { for (const box of document.querySelectorAll('input[name="cases"]')) box.checked = true; selectionChanged(); };
+$('#clear-cases').onclick = () => { for (const box of document.querySelectorAll('input[name="cases"]')) box.checked = false; selectionChanged(); };
+$('#select-original').onclick = () => selectSuite('original');
+$('#select-generated').onclick = () => selectSuite('generated');
 for (const source of ['python', 'appium']) $('#' + source + '-tab').onclick = () => selectTab(source);
 $('[role="tablist"]').addEventListener('keydown', e => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -561,8 +603,9 @@ async function init() {
   try {
     state.data = await api('/api/bootstrap');
     state.token = state.data.token;
+    renderCatalog();
     savedRuns(state.data.jobs);
-    updatePlan();
+    selectionChanged();
     const active = state.data.jobs.find(j => !terminal.has(j.state));
     if (active) { select(active.id); await api('/api/mirror/start', { run_id: active.id }); }
     setInterval(poll, 500);

@@ -23,13 +23,22 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(len(validate_plan({"profile": "full"})["cases"]), 4)
         self.assertEqual(validate_plan({"profile": "full"})["repeats"], 2)
 
+    def test_full_accepts_custom_repeat_counts_up_to_100(self):
+        for repeats in (1, 3, 4, 10, 20, 100):
+            with self.subTest(repeats=repeats):
+                plan = validate_plan({"profile": "full", "repeats": repeats})
+                self.assertEqual(plan["repeats"], repeats)
+
     def test_unknown_case_app_or_excessive_repeat_is_rejected(self):
         for data in [
             {"profile": "full", "app": "shell"},
             {"profile": "full", "cases": [";rm"]},
             {"profile": "full", "repeats": 0},
-            {"profile": "full", "repeats": 4},
+            {"profile": "full", "repeats": 101},
             {"profile": "full", "repeats": True},
+            {"profile": "full", "repeats": 1.5},
+            {"profile": "full", "repeats": "10"},
+            {"profile": "full", "repeats": None},
             {"profile": "full", "cases": []},
         ]:
             with self.assertRaises(ValueError):
@@ -118,6 +127,24 @@ class PreflightTests(unittest.TestCase):
 class JobTests(unittest.TestCase):
     def manager(self, root):
         return RunManager(Path(root), launcher=lambda *a: None, preflight=lambda: {"ready": True})
+
+    def test_custom_repeats_reach_worker_plan_with_correct_total(self):
+        with tempfile.TemporaryDirectory() as t:
+            launched = []
+            manager = RunManager(
+                Path(t),
+                launcher=lambda run_id, plan, directory: launched.append(plan),
+                preflight=lambda: {"ready": True},
+            )
+            job = manager.start(
+                {"profile": "full", "app": "both", "cases": ["MB-GEN-009"], "repeats": 100}
+            )
+            self.assertEqual(job["planned"], 200)
+            self.assertEqual(launched[0]["repeats"], 100)
+            self.assertEqual(
+                json.loads((manager.directory(job["id"]) / "job.json").read_text())["plan"],
+                launched[0],
+            )
 
     def test_single_active_job_and_restart_discovery(self):
         with tempfile.TemporaryDirectory() as t:

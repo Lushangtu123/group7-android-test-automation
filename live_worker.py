@@ -6,7 +6,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from console_core import sdk_paths, atomic, utc, readjson, command, appium_server_url
+from console_core import (
+    sdk_paths,
+    atomic,
+    utc,
+    readjson,
+    command,
+    appium_server_url,
+    write_execution_catalog,
+)
 from live_services import screen_visibility, appium_log_source
 
 p = argparse.ArgumentParser()
@@ -22,6 +30,9 @@ config_path = snap / "data/android_appium_config.local.json"
 config = json.loads(config_path.read_text())
 config["adb_path"] = str(adb)
 config_path.write_text(json.dumps(config, indent=2))
+catalog_path = out / "execution_catalog.csv"
+catalog_proof = write_execution_catalog(snap, catalog_path, plan["cases"])
+atomic(out / "execution_catalog_provenance.json", catalog_proof)
 device = config["apps"]["chatgpt"]["capabilities"]["appium:udid"]
 shutil.copy2(__file__, out / "worker_snapshot.py")
 atomic(
@@ -50,6 +61,8 @@ metadata = {
     "recording_enabled": False,
     "automatic_case_retries": 0,
     "automatic_prompt_resends": 0,
+    "execution_catalog": "execution_catalog.csv",
+    "execution_catalog_sha256": catalog_proof["sha256"],
     "appium_log_source": str(server) if offset is not None else None,
     "appium_log_offset": offset,
 }
@@ -236,7 +249,7 @@ try:
         repeats=plan["repeats"],
         output=out,
         adapter_factory=Observed,
-        catalog_path=snap / "data/model_based_extension.csv",
+        catalog_path=catalog_path,
     )
     event("RESULT", summary=summary)
 except KeyboardInterrupt:
