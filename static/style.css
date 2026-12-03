@@ -98,7 +98,26 @@ a:hover { color: var(--accent-hover); }
 .scenario-selection legend { padding: 0; margin-bottom: 8px; font: 600 12px var(--body); letter-spacing: .06em; color: var(--muted); }
 .scenario-actions { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 2px; }
 .scenario-option { display: flex; flex-direction: row; align-items: center; gap: 9px; font: 500 14px/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink); cursor: pointer; }
-.scenario-option input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.scenario-option input {
+  -webkit-appearance: none; appearance: none;
+  margin: 0; width: 20px; height: 20px; flex-shrink: 0;
+  display: grid; place-content: center; border: 1.5px solid var(--line-strong); border-radius: 6px;
+  background: var(--surface); color: #fff; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.scenario-option input::before {
+  content: ""; width: 10px; height: 6px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg); opacity: 0;
+}
+.scenario-option input:checked { background: var(--accent); border-color: var(--accent); }
+.scenario-option input:checked::before { opacity: 1; }
+.scenario-option input:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.scenario-option input:disabled { opacity: .55; cursor: not-allowed; }
+@media (forced-colors: active) {
+  .scenario-option input { -webkit-appearance: auto; appearance: auto; }
+  .scenario-option input::before { display: none; }
+}
 .scenario-selection:disabled .scenario-option { color: var(--muted); cursor: not-allowed; }
 .queue-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .suite-label { margin: 3px 0 0; font: 600 12px var(--body); color: var(--muted); }
