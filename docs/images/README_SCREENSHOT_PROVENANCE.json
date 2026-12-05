@@ -1,0 +1,35 @@
+{
+  "scope": "Actual project UI recorded December4,2026 PST. Separate from formal114.",
+  "images": [
+    {
+      "image": "docs/images/live-workbench-20261204.png",
+      "run_id": "20261205T063909Z_9d3b0d62",
+      "attempt_id": "3c7a0a1507df",
+      "captured_utc": "2026-12-05T06:45:02.641Z",
+      "source_recorded_frame": "browser_frames/frame_001224.png",
+      "source_sha256": "4dad35f04a7b7065dabc9ee326c13d3a79090d7c914dda8b72c350cf3ad491bc",
+      "published_png_sha256": "aa5669ee6343afbcdadac547960f23483d342da1963eadef02944764193c0980",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "transformation": "Decoded actual recorded JPEG and saved as PNG; no crop, retouching or synthetic UI.",
+      "interpretation": "Completed Gemini memory attempt in Focus view; last live frame, not an active run."
+    },
+    {
+      "image": "docs/images/batch-results-20261204.png",
+      "run_id": "20261205T063909Z_9d3b0d62",
+      "attempt_id": null,
+      "captured_utc": "2026-12-05T06:46:07.101Z",
+      "source_recorded_frame": "browser_frames/frame_001319.png",
+      "source_sha256": "f3c0172953b594fbc1044f876be606a7a5ee49724ac51883c167a06bae518c09",
+      "published_png_sha256": "cfacdeaacccbc0a97e9340442cebb799e4327766d409d27331803a28af06db04",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "transformation": "Decoded actual recorded JPEG and saved as PNG; no crop, retouching or synthetic UI.",
+      "interpretation": "Completed independent batch:6 PASS,2 REVIEW. The visible scrolled table shows six of eight rows; all eight are in the run documentation."
+    }
+  ]
+}

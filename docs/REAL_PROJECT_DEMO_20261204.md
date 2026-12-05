@@ -40,6 +40,13 @@ The video and sanitized project evidence export are supplied separately as:
 
 They are in the owner’s original workspace under `outputs/Group7_Real_Project_Demo_20261204/`. The raw source run is under `demo/Group7_Live_Demo/runtime/runs/20261205T063909Z_9d3b0d62/`. These are workspace-relative locations, not files claimed to be distributed in this repository or a GitHub Release.
 
+Supplied artifact SHA-256 values (verify against the files delivered separately):
+
+| Artifact | SHA-256 |
+|---|---|
+| `Group7_Deliverable3_Real_Project_No_Subtitles.mp4` | `69103e391b3f2b2dc49ac5ff2ec585ee6ff60856595a69431f2e25a22e1056de` |
+| `Group7_Real_Project_Run_Evidence.zip` | `50e98d5eb0af92ccf891833504aed18b9753a0ea285746cfbdfd51033cba9fb6` |
+
 ## Repeat through the interface
 
 1. Reuse the configured emulator, logged-in apps and Appium server. Start the local workbench and check readiness.
