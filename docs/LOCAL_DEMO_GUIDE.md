@@ -22,6 +22,14 @@ GROUP7_PYTHON=/actual/path/to/venv/bin/python bash "Start Live Demo.command"
 
 Use the venv executable directly; do not resolve its symlink to system Python. `ANDROID_HOME` or `ANDROID_SDK_ROOT` selects the existing SDK. `GROUP7_APPIUM_LOG` can select the actual existing server log. Its default discovery prefers this console's server log, then the earlier console's log, then the legacy project log. Check readiness does not guarantee app backend health, login or selector compatibility.
 
+## December 4 actual-project recording
+
+A new independent run, `20261205T063909Z_9d3b0d62`, recorded the current project operating the existing **MB-GEN-009 translation** and **TC-MEM-01 two-turn memory** cases on both apps, twice each. It produced **8/8 outcomes: 6 PASS, 2 REVIEW, 0 FAIL, 0 ERROR**, with **12/12 prompt turns captured**. No new case definitions were added; the catalog remains **19 original + 4 generated = 23 selectable scenarios**.
+
+To repeat the selection, check GEN-009 and TC-MEM-01, choose both apps and 2 runs per app, verify 8 planned executions, and start batch. Each new execution keeps its own results. The recorded two ChatGPT memory outcomes remain REVIEW.
+
+The separate `Group7_Deliverable3_Real_Project_No_Subtitles.mp4` is a 4 min 29 s edited recording of that actual run, without added subtitles, title cards or narration. Waiting gaps are omitted; it is not an uninterrupted take. Its companion project evidence export is `Group7_Real_Project_Run_Evidence.zip`. Neither is claimed to be uploaded to a new GitHub Release. The runner wall time was 338.416 seconds; movie length is not execution cost.
+
 ## What the audience sees
 
 - **Device live:** fresh frames from the emulator, targeted at five frames per second. Capture time, observed frame rate and capture-to-page delay are visible. Appium can enter a prompt in one operation; input is shown at its actual speed.
@@ -48,7 +56,7 @@ Each new run has its own `runtime/runs/<UTC-ID>/` folder containing attempts.csv
 
 **Export evidence** downloads a privacy derivative with raw/export SHA-256 mappings and withheld-image counts. Executable source is preserved without rewriting its regex syntax. Raw runtime files and browser profiles are private and are excluded from the portable delivery. Exported preview screenshots still require the existing prompt/account checks; raw files remain local. The provenance manifest identifies sanitized bytes.
 
-The formal study remains **114 outcomes: 37 PASS / 0 FAIL / 58 REVIEW / 19 ERROR**, with **111 primary submitted cases + 3 linked coverage retests**. Its 58 human review rows remain unsigned. The independent historical model batch remains **12 PASS / 0 FAIL / 1 REVIEW / 3 ERROR**, covering four of 16 coordinates. New live-demo tests are separate and do not replace errors, sign reviews or establish full rubric marks.
+The formal study remains **114 outcomes: 37 PASS / 0 FAIL / 58 REVIEW / 19 ERROR**, with **111 primary submitted cases + 3 linked coverage retests**. The historical 58-row pre-assessment worksheet remains unsigned. Separately supplied materials record owner-reported human agreement for the original 58 REVIEW IDs (54 PASS, 3 FAIL, 1 INCONCLUSIVE), without independent rater-agreement measurement. This is a separate review layer and does not change the automatic rows or adjudicate new demo REVIEW results. The independent historical model batch remains **12 PASS / 0 FAIL / 1 REVIEW / 3 ERROR**, covering four of 16 coordinates. New live-demo tests are separate and do not replace errors, sign reviews or establish full rubric marks.
 
 The preserved reference library has all 114 status rows and captured response details plus 10 curated visual samples. Full visual evidence remains in the existing Core, Representative, Optimization and complete evidence packages. Existing MP4s are neither re-encoded nor included in this new ZIP; the library links the original optimized video when this folder remains in the workspace.
 

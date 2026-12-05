@@ -12,11 +12,21 @@ The workbench continuously displays the current emulator screen beside actual ex
 |---|---:|---:|---:|---:|---:|
 | Original formal study: 19 cases × 2 apps × 3 rounds | 114 | 37 | 0 | 58 | 19 |
 | Independent historical 3D model extension | 16 | 12 | 0 | 1 | 3 |
-| Independent live-workbench demonstration runs | 12 | 12 | 0 | 0 | 0 |
+| Independent historical live-workbench demonstration runs | 12 | 12 | 0 | 0 | 0 |
+| Independent Nov. 29 batch smoke test | 8 | 8 | 0 | 0 | 0 |
+| Independent Dec. 4 recorded translation + memory batch | 8 | 6 | 0 | 2 | 0 |
 
-The original formal results are preserved, including all REVIEW and ERROR rows. Their coverage distinguishes **111 primary submitted cases and 3 linked coverage retests**. The 58 formal human review decisions remain unsigned. The live-workbench records comprise two four-attempt acceptance runs and one additional four-attempt demonstration run; they are not merged into the original study or used to replace errors.
+The original formal results are preserved, including all REVIEW and ERROR rows. Their coverage distinguishes **111 primary submitted cases and 3 linked coverage retests**. The historical 58-row pre-assessment worksheet remains unsigned. Separately supplied review materials record the project owner’s report of human agreement for those 58 original REVIEW IDs: **54 PASS, 3 FAIL and 1 INCONCLUSIVE**. Independent rater agreement was not measured. This later review layer does not replace automatic statuses or adjudicate the two REVIEW outcomes in the new Dec. 4 batch. The 12 historical live-workbench records comprise two four-attempt acceptance runs and one additional four-attempt demonstration run; they are not merged into the original study or used to replace errors.
 
 The 3D generator produces **16 Input × Context × Output coordinates**, with **four executable selected scenarios**. Recorded model coverage is partial. The repository also retains 19 original functional scenarios and generation/augmentation tooling. Local framework tests and synthetic replay fixtures are separate from actual Android application results.
+
+## Current actual-project recording (December 4, 2026)
+
+The new **4 min 29 s** recording shows the current project operating ChatGPT and Gemini through real Appium execution. It contains no added subtitles, title cards or narration. It is an edited recording of the same new batch, with some waiting gaps omitted. The project UI, actual Python/Appium logs, prompt/response collection, repeated cases and result details remain visible.
+
+The recording uses **existing** cases `MB-GEN-009` (generated French translation) and `TC-MEM-01` (original two-turn memory), both apps, two repeats per app: **8 outcomes, 6 PASS, 2 REVIEW, 0 FAIL, 0 ERROR; 12/12 prompt turns captured**. The catalog still contains **23 scenarios (19 original + 4 generated)**. The recording adds a run, not new test-case definitions. See the [run details and reproduction instructions](docs/REAL_PROJECT_DEMO_20261204.md).
+
+The video `Group7_Deliverable3_Real_Project_No_Subtitles.mp4` and the project's exported `Group7_Real_Project_Run_Evidence.zip` are supplied separately. They have not been uploaded as new GitHub Release assets. They do not replace the historical optimized video or any formal114 evidence.
 
 ## Run the live workbench
 
@@ -43,7 +53,7 @@ The live view hides navigation and unverified/account pages. A stale view is lab
 - [Three formal rounds](evidence/formal/runs): attempts.csv, summary.json, complete captured responses, turn checkpoints, execution logs and environment records.
 - [Original 114-case statistics](evidence/formal/statistics/full114_statistics.json) and [repeat stability](evidence/formal/statistics/repeated_case_stability.csv).
 - [Formal source/batch map](evidence/formal/BATCH_SOURCE_VERSION_MAP.csv) and [copied-file archive mapping](evidence/SOURCE_ARCHIVE_MAPPING.json).
-- [Unsigned 58-row human review worksheet](reference/documents/HUMAN_REVIEW_WORKSHEET.csv) and [3D traceability](reference/documents/3D_MODEL_TRACEABILITY.csv).
+- [Historical unsigned 58-row pre-assessment worksheet](reference/documents/HUMAN_REVIEW_WORKSHEET.csv) and [3D traceability](reference/documents/3D_MODEL_TRACEABILITY.csv).
 - [Independent live-demo ledger](evidence/LIVE_DEMO_LEDGER.csv) and [per-run evidence](evidence/live_demo_runs).
 - [Updated English execution report](reference/documents/REPORT_EN_UPDATED.md), [cost records](evidence/formal/statistics/execution_costs.json), and [complexity statistics](reference/complexity.json).
 - [Live-workbench acceptance report](verification/DELIVERY_REPORT.json) and [visual revision checks](verification/VISUAL_QA.json).
@@ -54,7 +64,7 @@ The code and light visual skin are current. Backend fixes after v1.4.1 are liste
 
 The current portable presentation project, with the revised workbench, is in the [latest Release](https://github.com/Lushangtu123/group7-android-test-automation/releases/latest) (v1.8.0 at the time of writing). It differs from v1.0.0 only in the console server, browser files, notes and presenter guides listed in its `PACKAGE_SOURCE_MAPPING.json`; the Android engine and all evidence are unchanged.
 
-Use the [v1.0.0 Release](https://github.com/Lushangtu123/group7-android-test-automation/releases/tag/v1.0.0) for the original portable presentation project, Core Evidence, Representative Evidence, Optimization Evidence, the additional live-run export, the preserved legacy console, and the existing optimized MP4. Large ZIPs and videos are release assets rather than Git history. The video is the existing reviewed recording; this upload does not create a new movie.
+Use the [v1.0.0 Release](https://github.com/Lushangtu123/group7-android-test-automation/releases/tag/v1.0.0) for the original portable presentation project, Core Evidence, Representative Evidence, Optimization Evidence, the additional live-run export, the preserved legacy console, and the existing optimized MP4. Large ZIPs and videos are release assets rather than Git history. That release’s optimized video is the preserved historical recording. The December 4 actual-project recording is supplied separately, as described above; no existing release asset has been replaced.
 
 The complete original raw archive stays in the local project. Public assets are existing sanitized derivatives with source mappings and checksums. Browser profiles, account credentials, installed environments and raw runtime directories are excluded. The repository's evidence library contains curated visuals; the companion release packages provide broader execution evidence. The video can be played directly after downloading its release asset; the local `/video` link additionally requires the original companion-directory layout.
 
@@ -70,7 +80,7 @@ node --test tests/view_logic.test.mjs
 PYTHONPATH=engine python3 -m unittest discover -s engine/tests
 ```
 
-Recorded local validation: **54 console tests, 9 JavaScript checks and 197 engine tests**. These are local checks, not Android test attempts. GitHub Actions runs the same checks and the checksum manifest on every pull request (`.github/workflows/tests.yml`). Node is needed only for the JavaScript checks, not for serving the workbench.
+Recorded expanded-catalog validation (November 29): **61 console tests, 12 JavaScript checks and 197 engine tests**. These counts are historical validation records, not a new test run performed for this documentation update. These are local checks, not Android test attempts. GitHub Actions runs the same checks and the checksum manifest on every pull request (`.github/workflows/tests.yml`). Node is needed only for the JavaScript checks, not for serving the workbench.
 
 To start a new independent execution of the original 19-case catalog, use a fresh output directory:
 
